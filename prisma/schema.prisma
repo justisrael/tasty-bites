@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id                  String   @id @default(uuid())
+  customerId          String
+  orderDate           String
+  menuItem            String
+  specialInstructions String?  // optional
+  paymentMethod       String
+  nextReservationDate String? // optional
+
+  customer            Customer @relation(fields: [customerId], references: [id])
+
+  @@map("orders")
+}
+
+model Customer {
+  id                 String   @id @default(uuid())
+  firstName          String
+  surname            String
+  middleName         String?
+  dateOfBirth        String
+  homeAddress        String
+  dateOfRegistration String
+
+  orders  Order[]
+}
+
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  role     String   @default("manager")
+  createdAt DateTime @default(now())
+}
+
